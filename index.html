@@ -191,7 +191,7 @@ async function enviar() {
   try {
     // O Google não deixa ler a resposta (no-cors): só falhas de conexão são detectadas.
     await fetch(FORM_URL, { method: "POST", mode: "no-cors", body: corpo });
-    dados = { enviado: true, codigo: dados.codigo }; salvar();
+    dados = { enviado: true, codigo: dados.codigo, [CAMPO_NOME]: dados[CAMPO_NOME], [CAMPO_ZAP]: dados[CAMPO_ZAP] }; salvar();
     obrigado();
   } catch {
     botao.disabled = false; botao.textContent = "Enviar votos";
@@ -201,7 +201,7 @@ async function enviar() {
 
 function obrigado() {
   if (ZAP_ORGANIZACAO && dados.codigo) {
-    const texto = encodeURIComponent(`Confirmo meu voto no The Last Night. Código: ${dados.codigo}`);
+    const texto = encodeURIComponent(`Confirmo meu voto no The Last Night.\nNome: ${dados[CAMPO_NOME] || ""}\nContato: ${dados[CAMPO_ZAP] || ""}\nCódigo: ${dados.codigo}`);
     return mostrar(`<section class="card"><h2>Falta confirmar!</h2>
       <p>Toque no botão e envie a mensagem pelo <strong>mesmo WhatsApp</strong> que você informou. Voto sem confirmação não conta.</p>
       <p>Seu código: <strong>${esc(dados.codigo)}</strong></p>
