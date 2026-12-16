@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Night — Melhores do Ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;font-family:Montserrat,system-ui,sans-serif;color:#f3dccb;line-height:1.55;
+    background:
+      radial-gradient(ellipse at 50% 0,rgba(255,200,110,.22),transparent 55%),
+      radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.65)),
+      repeating-linear-gradient(90deg,#2a0209 0,#6e0f22 40px,#2a0209 80px);
+    background-attachment:fixed}
+  main{max-width:520px;margin:0 auto;padding:28px 18px 48px;text-align:center}
+  .sobre{letter-spacing:.45em;font-size:.8rem;font-weight:600;color:#f6dc9a}
+  h1{font:italic 700 clamp(2.4rem,12vw,3.8rem)/1.1 "Playfair Display",serif;text-transform:uppercase;margin:6px 0;
+    background:linear-gradient(#fbe8a6,#c8912f);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .trofeu{font-size:2.4rem}
+  .selo{font-size:.68rem;letter-spacing:.3em;font-weight:700;color:#e9c25d;text-transform:uppercase}
+  .card{margin-top:20px;padding:22px 20px;border:1px solid rgba(233,194,93,.4);border-radius:14px;background:rgba(28,2,8,.82)}
+  h2{font:italic 700 1.45rem "Playfair Display",serif;color:#efc75e;margin-bottom:8px}
+  p{font-size:.93rem}
+  p+p{margin-top:10px}
+  label{display:block;text-align:left;font-size:.8rem;font-weight:600;margin:16px 0 6px;color:#f6dc9a}
+  input{width:100%;padding:13px 14px;font:inherit;font-size:1rem;color:#fff;background:rgba(0,0,0,.4);
+    border:1px solid rgba(233,194,93,.45);border-radius:10px}
+  input:focus,button:focus-visible{outline:2px solid #fbe8a6;outline-offset:2px}
+  button{font:700 .95rem Montserrat,sans-serif;cursor:pointer;border-radius:999px;padding:14px 22px}
+  .ouro{width:100%;margin-top:18px;border:0;color:#2a0209;background:linear-gradient(#fbe8a6,#d09a35)}
+  .ouro:disabled{opacity:.6;cursor:wait}
+  a.ouro{display:block;border-radius:999px;padding:14px 22px;font-weight:700;text-decoration:none}
+  .link{margin-top:14px;background:none;border:0;color:#efc75e;text-decoration:underline;font-weight:400;font-size:.85rem;padding:6px}
+  .erro{color:#ffb4a8;font-size:.85rem;margin-top:10px;min-height:1.2em}
+  .barra{height:6px;border-radius:9px;background:rgba(255,255,255,.14);margin-bottom:14px;overflow:hidden}
+  .barra i{display:block;height:100%;background:linear-gradient(90deg,#c8912f,#fbe8a6)}
+  ul{list-style:none;text-align:left}
+  li{padding:12px 0;border-bottom:1px solid rgba(233,194,93,.2)}
+  li:last-child{border:0}
+  li small{display:block;letter-spacing:.2em;font-size:.65rem;color:#e9c25d;text-transform:uppercase}
+  li strong{display:block;font-size:1rem;color:#fff;overflow-wrap:anywhere}
+  li .link{margin:0;padding:2px 0}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="sobre">MELHORES DO ANO</div>
+    <h1>The Last Night</h1>
+    <div class="trofeu" aria-hidden="true">🏆</div>
+    <div class="selo">Premiação da Juventude 2026</div>
+  </header>
+  <div id="tela"></div>
+</main>
+
+<script>
+// Para encerrar a votação, troque para false e publique de novo.
+const VOTACAO_ABERTA = true;
+
+// Número da organização que recebe as confirmações: 55 + DDD + número, só dígitos.
+// Ex.: "5511912345678". Vazio = sem a etapa de confirmação.
+const ZAP_ORGANIZACAO = "";
+
+// Os votos caem no Google Forms original.
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfanEJEn-9eVonDgOg-pGHjJHPO-ADXcrUOs8UdkV-uUdAytw/formResponse";
+const CAMPO_NOME = "entry.715404248";
+const CAMPO_ZAP = "entry.1562914814";
+
+const CATEGORIAS = [
+  ["entry.911191129", "Célula do Ano", "A célula que mais se destacou ao longo do ano, sendo influente, presente, participativa e frutífera. Aquela que fez a diferença na juventude, promoveu comunhão, crescimento espiritual e impactou vidas.", "Nome da célula"],
+  ["entry.93267967", "Servo do Ano", "A pessoa que está sempre pronta para servir. Disponível, proativa e dedicada, nunca mede esforços para ajudar, colaborar e fazer a obra acontecer nos bastidores e na linha de frente."],
+  ["entry.59782664", "Revelação do Ano", "O novato que chegou chegando! Aquele que rapidamente se integrou, participou das atividades, serviu com excelência e foi uma grande surpresa positiva para toda a juventude."],
+  ["entry.435448722", "Solteira do Ano", "A jovem que se destaca por seu caráter, testemunho, simpatia e dedicação a Deus. Uma pessoa admirável e considerada um verdadeiro “bom partido”."],
+  ["entry.1611395593", "Solteiro do Ano", "O jovem que se destaca por seu caráter, compromisso com Deus, exemplo de vida e boa convivência. Admirado por todos e reconhecido como um verdadeiro “bom partido”."],
+  ["entry.931434577", "O Resenha do Ano", "Aquele que espalha alegria por onde passa. O mais engraçado, que faz todo mundo rir, cria momentos inesquecíveis e transforma qualquer encontro em uma boa resenha."],
+  ["entry.2042234079", "O Líder do Ano", "O líder que mais impactou a juventude durante o ano. Presente, influente, frutífero e amado, servindo de exemplo e inspirando outras pessoas a crescerem em Deus."],
+  ["entry.656191995", "O Jovem do Ano", "O maior destaque da juventude no ano. A pessoa que esteve presente em todos os momentos, serviu com excelência, cresceu espiritualmente, influenciou vidas e representou a essência da juventude ao longo de 2026."]
+];
+
+const CHAVE = "last-night-2026";
+const tela = document.getElementById("tela");
+// Guarda o rascunho para não perder os votos se a página recarregar.
+let dados = {};
+try { dados = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch {}
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(dados)); } catch {} };
+
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function mostrar(html) { tela.innerHTML = html; window.scrollTo(0, 0); }
+const $ = id => document.getElementById(id);
+
+function inicio() {
+  if (!VOTACAO_ABERTA) return mostrar(`<section class="card"><h2>Votação encerrada</h2><p>Obrigado por participar! Os vencedores serão anunciados pela organização.</p></section>`);
+  if (dados.enviado) return obrigado();
+  mostrar(`
+    <section class="card">
+      <h2>Chegou o momento!</h2>
+      <p>Vamos celebrar tudo o que Deus fez em nossa juventude durante este ano, reconhecendo pessoas, células e líderes que se destacaram.</p>
+      <p>Vote com responsabilidade e sinceridade, pensando em quem realmente marcou 2026.</p>
+      <button class="ouro" id="ir">Começar a votar</button>
+    </section>
+    <button class="link" id="como">Como funciona e categorias</button>`);
+  $("ir").onclick = identificacao;
+  $("como").onclick = comoFunciona;
+}
+
+function comoFunciona() {
+  mostrar(`
+    <section class="card">
+      <h2>Como funciona</h2>
+      <p>Informe seu nome e WhatsApp, indique um nome em cada uma das ${CATEGORIAS.length} categorias, revise e envie.</p>
+      ${ZAP_ORGANIZACAO ? "<p>Depois de enviar, confirme pelo WhatsApp. <strong>Voto sem confirmação não conta.</strong></p>" : ""}
+      <p><strong>Que vençam os mais lembrados, mas que todos sejam reconhecidos pelo seu valor e importância para o Reino de Deus! ❤️🙌</strong></p>
+    </section>
+    <section class="card"><ul>${CATEGORIAS.map((c, i) => `<li><small>Categoria ${i + 1}</small><strong>${c[1]}</strong><p>${c[2]}</p></li>`).join("")}</ul></section>
+    <button class="link" id="volta">Voltar</button>`);
+  $("volta").onclick = inicio;
+}
+
+function identificacao() {
+  mostrar(`
+    <form class="card" id="f" novalidate>
+      <h2>Quem está votando?</h2>
+      <label for="nome">Nome completo</label>
+      <input id="nome" autocomplete="name" value="${esc(dados[CAMPO_NOME])}">
+      <label for="zap">WhatsApp (com DDD)</label>
+      <input id="zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" value="${esc(dados[CAMPO_ZAP])}">
+      <div class="erro" id="erro" role="alert"></div>
+      <button class="ouro">Continuar</button>
+      <button type="button" class="link" id="volta">Voltar</button>
+    </form>`);
+  $("volta").onclick = inicio;
+  $("f").onsubmit = e => {
+    e.preventDefault();
+    const nome = $("nome").value.trim(), zap = $("zap").value.trim();
+    if (nome.split(/\s+/).length < 2) return $("erro").textContent = "Digite seu nome e sobrenome.";
+    if (!/^\d{10,13}$/.test(zap.replace(/\D/g, ""))) return $("erro").textContent = "Digite o WhatsApp com DDD.";
+    const digitos = zap.replace(/\D/g, "");
+    dados[CAMPO_NOME] = nome; dados[CAMPO_ZAP] = digitos.length <= 11 ? "55" + digitos : digitos; salvar();
+    categoria(0);
+  };
+}
+
+function categoria(i, daRevisao) {
+  const [campo, titulo, descricao, dica] = CATEGORIAS[i];
+  mostrar(`
+    <form class="card" id="f" novalidate>
+      <div class="barra"><i style="width:${(i + 1) / CATEGORIAS.length * 100}%"></i></div>
+      <div class="selo">Categoria ${i + 1} de ${CATEGORIAS.length}</div>
+      <h2>${titulo}</h2>
+      <p>${descricao}</p>
+      <label for="voto">Seu voto</label>
+      <input id="voto" autocomplete="off" placeholder="${dica || "Nome e sobrenome"}" value="${esc(dados[campo])}">
+      <div class="erro" id="erro" role="alert"></div>
+      <button class="ouro">${daRevisao ? "Salvar" : "Próximo"}</button>
+      <button type="button" class="link" id="volta">Voltar</button>
+    </form>`);
+  $("volta").onclick = () => daRevisao ? revisao() : i ? categoria(i - 1) : identificacao();
+  $("f").onsubmit = e => {
+    e.preventDefault();
+    const voto = $("voto").value.trim();
+    if (!voto) return $("erro").textContent = "Preencha seu voto para continuar.";
+    dados[campo] = voto; salvar();
+    daRevisao || i === CATEGORIAS.length - 1 ? revisao() : categoria(i + 1);
+  };
+}
+
+function revisao() {
+  mostrar(`
+    <section class="card">
+      <h2>Revise seus votos</h2>
+      <p>${esc(dados[CAMPO_NOME])} · ${esc(dados[CAMPO_ZAP])}</p>
+      <ul>${CATEGORIAS.map((c, i) => `<li><small>${c[1]}</small><strong>${esc(dados[c[0]])}</strong><button class="link" data-i="${i}">Alterar</button></li>`).join("")}</ul>
+      <div class="erro" id="erro" role="alert"></div>
+      <button class="ouro" id="enviar">Enviar votos</button>
+    </section>`);
+  tela.querySelectorAll("[data-i]").forEach(b => b.onclick = () => categoria(+b.dataset.i, true));
+  $("enviar").onclick = enviar;
+}
+
+async function enviar() {
+  const botao = $("enviar");
+  botao.disabled = true; botao.textContent = "Enviando…";
+  // O código vai junto do nome, para a organização conferir com a mensagem recebida.
+  if (ZAP_ORGANIZACAO && !dados.codigo) {
+    dados.codigo = "TLN-" + (100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000);
+    salvar();
+  }
+  const corpo = new URLSearchParams();
+  [CAMPO_NOME, CAMPO_ZAP, ...CATEGORIAS.map(c => c[0])].forEach(k => corpo.append(k, k === CAMPO_NOME && dados.codigo ? `${dados[k]} [${dados.codigo}]` : dados[k]));
+  try {
+    // O Google não deixa ler a resposta (no-cors): só falhas de conexão são detectadas.
+    await fetch(FORM_URL, { method: "POST", mode: "no-cors", body: corpo });
+    dados = { enviado: true, codigo: dados.codigo }; salvar();
+    obrigado();
+  } catch {
+    botao.disabled = false; botao.textContent = "Enviar votos";
+    $("erro").textContent = "Não foi possível enviar. Confira sua internet e tente de novo.";
+  }
+}
+
+function obrigado() {
+  if (ZAP_ORGANIZACAO && dados.codigo) {
+    const texto = encodeURIComponent(`Confirmo meu voto no The Last Night. Código: ${dados.codigo}`);
+    return mostrar(`<section class="card"><h2>Falta confirmar!</h2>
+      <p>Toque no botão e envie a mensagem pelo <strong>mesmo WhatsApp</strong> que você informou. Voto sem confirmação não conta.</p>
+      <p>Seu código: <strong>${esc(dados.codigo)}</strong></p>
+      <a class="ouro" href="https://wa.me/${ZAP_ORGANIZACAO}?text=${texto}" target="_blank" rel="noopener">Confirmar pelo WhatsApp</a></section>`);
+  }
+  mostrar(`<section class="card"><h2>Votos enviados!</h2><p>Obrigado por participar. Os vencedores serão revelados pela organização.</p></section>`);
+}
+
+inicio();
+</script>
+</body>
+</html>
